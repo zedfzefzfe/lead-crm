@@ -12,6 +12,7 @@ import Relances from './pages/Relances'
 import AddLead from './pages/AddLead'
 import Admin from './pages/Admin'
 import Eligibles from './pages/Eligibles'
+import AdsPerformance from './pages/AdsPerformance'
 import Interesses from './pages/Interesses'
 import RelanceWhatsApp from './pages/RelanceWhatsApp'
 import { CLIENT } from './lib/constants'
@@ -47,6 +48,7 @@ export default function App() {
           <Route path="/relances" element={<Relances />} />
           {CLIENT.interestedPage && <Route path="/interesses" element={<Interesses />} />}
           {CLIENT.eligibleButton && <Route path="/eligibles" element={<Eligibles />} />}
+          {CLIENT.eligibleButton && <Route path="/publicites" element={<AdsPerformance />} />}
           {CLIENT.waRelance && <Route path="/relance-whatsapp" element={<RelanceWhatsApp />} />}
           <Route path="/ajouter" element={<AddLead />} />
           <Route path="/admin" element={<Admin />} />

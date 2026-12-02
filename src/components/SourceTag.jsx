@@ -1,5 +1,6 @@
-// Small "CAPI" tag shown under a lead's name when the lead came from the new
-// QualifiedLead campaign.
+// Small gold tag shown under a lead's name when the lead came from the new
+// UTM-tagged campaign. It shows the ad/creative name (utm_content) so the team can
+// see at a glance which ad each lead came from; the tooltip adds the ad set.
 //
 // How we tell that campaign apart: its ads tag the URL with readable NAMES
 // (utm_campaign = "sales compagne", via {{campaign.name}}), while the older ads
@@ -13,15 +14,17 @@ export const isCapiLead = (lead) => /[a-z]/i.test(String((lead && lead.utm_campa
 
 export default function SourceTag({ lead, className = '' }) {
   if (!isCapiLead(lead)) return null
-  // Tooltip shows exactly where the lead came from (campaign · ad).
-  const detail = [lead.utm_campaign, lead.utm_content].filter(Boolean).join(' · ')
+  const ad = String((lead.utm_content || '').trim())
+  const label = ad || 'Meta'
+  // Tooltip shows which ad set + which ad the lead came from.
+  const detail = [lead.utm_term, lead.utm_content].filter(Boolean).join(' · ') || 'Meta'
   return (
     <span
       title={detail}
-      className={`inline-flex items-center gap-1 whitespace-nowrap rounded border border-gold/40 bg-gold/10 px-1.5 py-[1px] text-[10px] font-semibold uppercase tracking-wide text-gold-ink ${className}`}
+      className={`inline-flex max-w-[180px] items-center gap-1 whitespace-nowrap rounded border border-gold/40 bg-gold/10 px-1.5 py-[1px] text-[10px] font-semibold uppercase tracking-wide text-gold-ink ${className}`}
     >
-      <span className="inline-block h-1.5 w-1.5 rounded-full bg-gold" aria-hidden="true" />
-      CAPI
+      <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-gold" aria-hidden="true" />
+      <span className="truncate">{label}</span>
     </span>
   )
 }
