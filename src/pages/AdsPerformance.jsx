@@ -1,7 +1,7 @@
 import { useLeads } from '../lib/leads'
 import PageHeader from '../components/PageHeader'
 import { t } from '../lib/i18n'
-import { isCapiLead } from '../components/SourceTag'
+import { isCapiLead, cleanUtm } from '../components/SourceTag'
 
 // "Publicités" — quality of leads per ad. Groups the UTM-tagged leads (from the new
 // campaign) by ad set (utm_term) then by ad/creative (utm_content), and shows how many
@@ -36,8 +36,8 @@ export default function AdsPerformance() {
   // adset (utm_term) -> ad (utm_content) -> { total, eligible }
   const byAdset = {}
   for (const l of tagged) {
-    const adset = (l.utm_term || '').trim() || 'Sans ensemble'
-    const ad = (l.utm_content || '').trim() || 'Sans nom'
+    const adset = cleanUtm(l.utm_term) || 'Sans ensemble'
+    const ad = cleanUtm(l.utm_content) || 'Sans nom'
     byAdset[adset] ||= {}
     byAdset[adset][ad] ||= { total: 0, eligible: 0 }
     byAdset[adset][ad].total += 1

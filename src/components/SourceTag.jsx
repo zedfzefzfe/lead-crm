@@ -12,12 +12,25 @@
 // nothing otherwise, so it can never break lead loading.
 export const isCapiLead = (lead) => /[a-z]/i.test(String((lead && lead.utm_campaign) || ''))
 
+// UTM values arrive URL-encoded: Meta sends spaces as "+" (and sometimes %20),
+// so the same ad can show up as "Nouvelle publicité - Copie" AND
+// "Nouvelle+publicité+-+Copie". Decode to one clean, human-readable string so the
+// same ad groups together and reads cleanly. Never throws on malformed input.
+export function cleanUtm(s) {
+  const raw = String(s || '').trim()
+  if (!raw) return ''
+  try {
+    return decodeURIComponent(raw.replace(/\+/g, ' '))
+  } catch (e) {
+    return raw.replace(/\+/g, ' ')
+  }
+}
+
 export default function SourceTag({ lead, className = '' }) {
   if (!isCapiLead(lead)) return null
-  const ad = String((lead.utm_content || '').trim())
-  const label = ad || 'Meta'
+  const label = cleanUtm(lead.utm_content) || 'Meta'
   // Tooltip shows which ad set + which ad the lead came from.
-  const detail = [lead.utm_term, lead.utm_content].filter(Boolean).join(' · ') || 'Meta'
+  const detail = [cleanUtm(lead.utm_term), cleanUtm(lead.utm_content)].filter(Boolean).join(' · ') || 'Meta'
   return (
     <span
       title={detail}
