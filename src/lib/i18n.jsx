@@ -19,6 +19,8 @@ const UI = {
   'nav.relances.short': { fr: 'Relances', en: 'Follow-ups', ar: 'المتابعة' },
   'nav.add': { fr: 'Ajouter un lead', en: 'Add a lead', ar: 'إضافة عميل' },
   'nav.add.short': { fr: 'Ajouter', en: 'Add', ar: 'إضافة' },
+  'nav.ads': { fr: 'Publicités', en: 'Ads', ar: 'الإعلانات' },
+  'nav.ads.short': { fr: 'Pubs', en: 'Ads', ar: 'إعلانات' },
   logout: { fr: 'Se déconnecter', en: 'Log out', ar: 'تسجيل الخروج' },
   'logout.short': { fr: 'Déconnexion', en: 'Log out', ar: 'خروج' },
   language: { fr: 'Langue', en: 'Language', ar: 'اللغة' },
