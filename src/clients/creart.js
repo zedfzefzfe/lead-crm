@@ -69,7 +69,13 @@ export default {
   eligibleSetsStatus: 'Acompte payé', // status set when marking, unless already Acompte payé / Confirmée
   eligibleCheck: true, // 2nd step: a box to tick before the confirm button works
   capiStatus: true, // "Éligibles" page shows whether each lead was sent to Meta
+  // "Suivi" column: the team's follow-up notes (leads.suivi), apart from the form answers (notes),
+  // which become "Réponses formulaire", read-only in the list (supabase/migrations/20261205_creart_suivi.sql).
+  followUp: true,
   texts: {
+    'col.note': { fr: 'Réponses formulaire', en: 'Form answers', ar: 'أجوبة الاستمارة' },
+    'add.notes': { fr: 'Suivi', en: 'Follow-up', ar: 'المتابعة' },
+    'lead.notes': { fr: 'Réponses du formulaire', en: 'Form answers', ar: 'أجوبة الاستمارة' },
     'col.eligible': { fr: 'Acompte', en: 'Deposit', ar: 'العربون' },
     'eligible.mark': { fr: 'Marquer éligible', en: 'Mark eligible', ar: 'تحديد كمؤهلة' },
     'eligible.on': { fr: 'Éligible', en: 'Eligible', ar: 'مؤهلة' },

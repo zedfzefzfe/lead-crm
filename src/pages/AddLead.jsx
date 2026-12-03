@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import PageHeader from '../components/PageHeader'
 import { t, tv } from '../lib/i18n'
 import { useLeads } from '../lib/leads'
-import { EXTRA_FIELDS, ITEM, SOURCES, SOURCE_LABELS, STATUTS } from '../lib/constants'
+import { EXTRA_FIELDS, ITEM, SOURCES, SOURCE_LABELS, STATUTS, CLIENT } from '../lib/constants'
 
 // Manual entry for leads coming from WhatsApp / Instagram DMs.
 export default function AddLead() {
@@ -42,6 +42,8 @@ export default function AddLead() {
         [ITEM.key]: form[ITEM.key].trim(),
         // only filled extra fields are sent (works even before a new column exists in the database)
         ...Object.fromEntries(EXTRA_FIELDS.filter((x) => form[x.key]).map((x) => [x.key, form[x.key]])),
+        // Crea'rt: what the team types here is a follow-up, not form answers
+        ...(CLIENT.followUp ? { notes: '', suivi: form.notes.trim() || null } : {}),
       })
       navigate(`/leads/${lead.id}`)
     } catch (err) {

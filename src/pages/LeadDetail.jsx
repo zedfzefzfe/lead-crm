@@ -10,7 +10,7 @@ import DeleteLeadButton from '../components/DeleteLeadButton'
 import { CallAttempts, isRelanceLead } from '../components/CallAttempts'
 import { t, tv } from '../lib/i18n'
 
-const HIST_LABELS = { statut: 'hist.status', raison: 'hist.reason', montant_acompte: 'hist.deposit', notes: 'hist.notes', tentatives: 'hist.attempts' }
+const HIST_LABELS = { statut: 'hist.status', raison: 'hist.reason', montant_acompte: 'hist.deposit', notes: 'hist.notes', suivi: 'hist.suivi', tentatives: 'hist.attempts' }
 
 export default function LeadDetail() {
   const { id } = useParams()
@@ -101,6 +101,9 @@ export default function LeadDetail() {
                 <input type="date" className="input" value={lead.prochaine_relance || ''}
                   onChange={(e) => save({ prochaine_relance: e.target.value || null })} />
               </div>
+              {CLIENT.followUp && (
+                <NotesField key={`s-${lead.suivi}`} label={t('lead.suivi')} placeholder={t('suivi.placeholder')} value={lead.suivi} onSave={(v) => save({ suivi: v })} />
+              )}
               <NotesField key={`n-${lead.notes}`} value={lead.notes} onSave={(v) => save({ notes: v })} />
             </div>
           </section>
@@ -141,14 +144,14 @@ function AcompteField({ value, onSave }) {
   )
 }
 
-function NotesField({ value, onSave }) {
+function NotesField({ value, onSave, label, placeholder }) {
   const [draft, setDraft] = useState(value || '')
   const dirty = draft !== (value || '')
   return (
     <div className="sm:col-span-2">
-      <label className="label">{t('lead.notes')}</label>
+      <label className="label">{label || t('lead.notes')}</label>
       <textarea rows="4" className="input h-auto py-2" value={draft} onChange={(e) => setDraft(e.target.value)}
-        placeholder={t('lead.notesPlaceholder')} />
+        placeholder={placeholder || t('lead.notesPlaceholder')} />
       {dirty && (
         <div className="mt-2 flex gap-2">
           <button className="btn-gold" onClick={() => onSave(draft)}>{t('save')}</button>
@@ -198,9 +201,9 @@ function History({ leadId, createdAt }) {
             <span className="absolute -start-[4.5px] top-1.5 h-2 w-2 rounded-full border-2 border-white bg-gold" />
             <p>
               <span className="font-medium">{HIST_LABELS[h.field] ? t(HIST_LABELS[h.field]) : FIELD_LABELS[h.field] || h.field}</span>
-              {h.field === 'notes' ? t('hist.notesChanged') : <> : <span className="text-muted line-through decoration-muted/40">{show(h.field, h.old_value)}</span> → {show(h.field, h.new_value)}</>}
+              {h.field === 'notes' || h.field === 'suivi' ? t('hist.notesChanged') : <> : <span className="text-muted line-through decoration-muted/40">{show(h.field, h.old_value)}</span> → {show(h.field, h.new_value)}</>}
             </p>
-            {h.field === 'notes' && h.new_value && (
+            {(h.field === 'notes' || h.field === 'suivi') && h.new_value && (
               <p className="mt-1 line-clamp-3 whitespace-pre-line text-muted">{h.new_value}</p>
             )}
             <p className="mt-0.5 text-[12px] text-muted">{h.changed_by || t('hist.system')} · {formatDateTime(h.changed_at)}</p>

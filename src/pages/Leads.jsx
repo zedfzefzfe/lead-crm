@@ -117,7 +117,8 @@ export default function Leads() {
                 <th className="px-4 py-2.5 font-medium">{t('col.client')}</th>
                 <th className="px-3 py-2.5 font-medium">{tv(ITEM.label)}</th>
                 <th className="px-3 py-2.5 font-medium">{t('leads.status')}</th>
-                <th className="w-[26%] min-w-[10rem] px-4 py-2.5 font-medium">{t('col.note')}</th>
+                <th className={`${CLIENT.followUp ? 'w-[18%]' : 'w-[26%]'} min-w-[10rem] px-4 py-2.5 font-medium`}>{t('col.note')}</th>
+                {CLIENT.followUp && <th className="w-[20%] min-w-[11rem] px-4 py-2.5 font-medium">{t('col.suivi')}</th>}
                 {/* Extra client fields share one column: the first one, the others as a small line below */}
                 {EXTRA_FIELDS.length > 0 && <th className="px-4 py-2.5 font-medium">{tv(EXTRA_FIELDS[0].label)}</th>}
                 {CLIENT.showContactPref && <th className="px-4 py-2.5 font-medium">{t('col.contactPref')}</th>}
@@ -145,7 +146,8 @@ export default function Leads() {
                     <StatusSelect lead={l} />
                     {isRelanceLead(l) && <AttemptsBadge lead={l} className="mt-1.5 ms-1" />}
                   </td>
-                  <td className="px-2 py-1.5"><NoteEditor lead={l} /></td>
+                  <td className="px-2 py-1.5"><NoteEditor lead={l} readOnly={CLIENT.followUp} /></td>
+                  {CLIENT.followUp && <td className="px-2 py-1.5"><NoteEditor lead={l} field="suivi" /></td>}
                   {EXTRA_FIELDS.length > 0 && (
                     <td className="whitespace-nowrap px-4 py-3 text-ink">
                       {tv(l[EXTRA_FIELDS[0].key]) || <span className="text-muted">—</span>}

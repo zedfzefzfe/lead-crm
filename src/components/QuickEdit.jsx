@@ -45,9 +45,12 @@ export function StatusSelect({ lead }) {
 }
 
 // Note shown beside the lead; click it, type the result of the call, it saves when you leave the field.
-export function NoteEditor({ lead }) {
+// field: 'notes' (default) or 'suivi' (Crea'rt: the team's follow-up, apart from the form answers).
+// readOnly: show the text only (Crea'rt form answers in the list; still editable on the lead page).
+export function NoteEditor({ lead, field = 'notes', readOnly = false }) {
   const save = useSave(lead)
-  const value = lead.notes || ''
+  const value = lead[field] || ''
+  const addKey = field === 'suivi' ? 'suivi.add' : 'note.add'
   const [draft, setDraft] = useState(value)
   const [editing, setEditing] = useState(false)
 
@@ -58,7 +61,15 @@ export function NoteEditor({ lead }) {
 
   const commit = () => {
     setEditing(false)
-    if (draft.trim() !== value.trim()) save({ notes: draft.trim() })
+    if (draft.trim() !== value.trim()) save({ [field]: draft.trim() })
+  }
+
+  if (readOnly) {
+    return (
+      <div title={value} className="px-2.5 py-1.5 text-[13px] leading-snug">
+        {value ? <span className="line-clamp-2 whitespace-pre-line text-ink">{value}</span> : <span className="text-muted/70">—</span>}
+      </div>
+    )
   }
 
   if (!editing) {
@@ -66,10 +77,10 @@ export function NoteEditor({ lead }) {
       <button
         type="button"
         onClick={() => setEditing(true)}
-        title={value || t('note.add')}
+        title={value || t(addKey)}
         className="block min-h-8 w-full rounded-md border border-transparent px-2.5 py-1.5 text-start text-[13px] leading-snug hover:border-line hover:bg-white"
       >
-        {value ? <span className="line-clamp-2 whitespace-pre-line text-ink">{value}</span> : <span className="text-muted/70">{t('note.add')}</span>}
+        {value ? <span className="line-clamp-2 whitespace-pre-line text-ink">{value}</span> : <span className="text-muted/70">{t(addKey)}</span>}
       </button>
     )
   }
@@ -79,7 +90,7 @@ export function NoteEditor({ lead }) {
       autoFocus
       rows={3}
       value={draft}
-      placeholder={t('note.placeholder')}
+      placeholder={t(field === 'suivi' ? 'suivi.placeholder' : 'note.placeholder')}
       onFocus={(e) => e.currentTarget.setSelectionRange(draft.length, draft.length)}
       onChange={(e) => setDraft(e.target.value)}
       onBlur={commit}
