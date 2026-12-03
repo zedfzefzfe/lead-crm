@@ -44,9 +44,18 @@ export default function LeadCard({ lead, extra }) {
           <ContactPref value={lead.contact_pref} />
         </div>
       )}
-      <div className="mt-2.5 rounded-md border border-line bg-cream/60">
-        <NoteEditor lead={lead} />
-      </div>
+      {CLIENT.followUp ? (
+        <>
+          {lead.notes && <div className="mt-2 text-[12px] text-muted"><NoteEditor lead={lead} readOnly /></div>}
+          <div className="mt-2 rounded-md border border-line bg-cream/60">
+            <NoteEditor lead={lead} field="suivi" />
+          </div>
+        </>
+      ) : (
+        <div className="mt-2.5 rounded-md border border-line bg-cream/60">
+          <NoteEditor lead={lead} />
+        </div>
+      )}
       {CLIENT.quickRelance && (
         <div className="mt-2 flex items-center gap-2 text-[12px] text-muted">
           <span>{t('col.relance')}</span>
