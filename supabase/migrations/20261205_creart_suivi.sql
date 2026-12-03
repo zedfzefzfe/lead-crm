@@ -58,7 +58,7 @@ with split as (
 )
 update public.leads l
    set suivi = s.team_lines,
-       notes = s.form_lines
+       notes = coalesce(s.form_lines, '')
   from split s
  where l.id = s.id and s.team_lines is not null;
 set session_replication_role = origin;
