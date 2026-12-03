@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react'
+import CLIENT from '../clients'
 
 // Interface languages. Data stays in French in the database (statuses, reasons…);
 // only what is shown on screen is translated, with tv() for those stored values.
@@ -125,6 +126,9 @@ const UI = {
     ar: 'غيّر حالة العميلة إلى «مهتمة» بعد المكالمة وستظهر هنا.',
   },
   'nav.eligible': { fr: 'Éligibles', en: 'Eligible', ar: 'المؤهلون' },
+  'capi.sent': { fr: '✓ Envoyé à Meta · {x}', en: '✓ Sent to Meta · {x}', ar: '✓ أُرسل إلى ميتا · {x}' },
+  'capi.pending': { fr: '⏳ Envoi à Meta automatique (environ 2 h après le marquage)', en: '⏳ Sent to Meta automatically (about 2 h after marking)', ar: '⏳ سيُرسل إلى ميتا تلقائياً (بعد حوالي ساعتين)' },
+  'capi.tooOld': { fr: 'Non envoyé : plus de 7 jours (limite de Meta)', en: 'Not sent: older than 7 days (Meta’s limit)', ar: 'لم يُرسل: أقدم من 7 أيام (حدّ ميتا)' },
   'elig.title': { fr: 'Leads éligibles', en: 'Eligible leads', ar: 'العملاء المؤهلون' },
   'elig.subtitle': { fr: '{x} confirmés éligibles au téléphone', en: '{x} confirmed eligible on the phone', ar: '{x} تم تأكيد أهليتهم عبر الهاتف' },
   'elig.emptyTitle': { fr: 'Aucun lead éligible', en: 'No eligible leads', ar: 'لا يوجد عملاء مؤهلون' },
@@ -425,7 +429,8 @@ export function currentLang() {
 }
 
 export function t(key, vars = {}) {
-  const entry = UI[key]
+  // A client config can reword any text (CLIENT.texts), e.g. Crea'rt's "Éligible" means "deposit paid".
+  const entry = CLIENT.texts?.[key] || UI[key]
   let text = entry ? entry[current] ?? entry.fr : key
   for (const [k, v] of Object.entries(vars)) text = text.replace(`{${k}}`, v)
   return text

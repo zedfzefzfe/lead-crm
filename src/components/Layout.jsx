@@ -14,10 +14,10 @@ const NAV = [
   { to: '/relances', label: 'nav.relances', short: 'nav.relances.short', icon: 'M12 8v4l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0' },
   // Clients with CLIENT.interestedPage (Crea'rt): leads with the "interested" status.
   { to: '/interesses', label: 'nav.interested', short: 'nav.interested.short', icon: 'M12 20.5s-7.5-4.6-7.5-10.1A4.4 4.4 0 0 1 12 7.6a4.4 4.4 0 0 1 7.5 2.8c0 5.5-7.5 10.1-7.5 10.1Z', interestedOnly: true },
-  // Bajaj only (CLIENT.eligibleButton): leads confirmed eligible on the phone.
+  // Clients with CLIENT.eligibleButton: leads confirmed eligible (Bajaj) / deposit paid (Crea'rt).
   { to: '/eligibles', label: 'nav.eligible', short: 'nav.eligible', icon: 'M22 11.1V12a10 10 0 1 1-5.9-9.1M22 4 12 14l-3-3', eligibleOnly: true },
-  // Bajaj only: quality of leads per ad (which creative brings eligible people).
-  { to: '/publicites', label: 'nav.ads', short: 'nav.ads.short', icon: 'M3 21h18M7 21V11M12 21V4M17 21V14', eligibleOnly: true },
+  // Clients with CLIENT.adsPage (Bajaj): quality of leads per ad (which creative brings eligible people).
+  { to: '/publicites', label: 'nav.ads', short: 'nav.ads.short', icon: 'M3 21h18M7 21V11M12 21V4M17 21V14', adsOnly: true },
   { to: '/ajouter', label: 'nav.add', short: 'nav.add.short', icon: 'M12 5v14M5 12h14' },
   // Crea'rt only (CLIENT.waRelance): QR + paced WhatsApp sending from the secondary number.
   { to: '/relance-whatsapp', label: 'nav.wa', short: 'nav.wa.short', icon: 'M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.6-5.4A8.4 8.4 0 1 1 21 11.5Z', waOnly: true },
@@ -37,7 +37,7 @@ function Icon({ d, className = 'h-[18px] w-[18px]' }) {
 export default function Layout({ user, children }) {
   const { toasts, isAdmin } = useLeads()
   const base = NAV.filter(
-    (n) => (!n.eligibleOnly || CLIENT.eligibleButton) && (!n.interestedOnly || CLIENT.interestedPage) && (!n.waOnly || CLIENT.waRelance),
+    (n) => (!n.eligibleOnly || CLIENT.eligibleButton) && (!n.adsOnly || CLIENT.adsPage) && (!n.interestedOnly || CLIENT.interestedPage) && (!n.waOnly || CLIENT.waRelance),
   )
   const nav = isAdmin ? [...base, ADMIN_NAV] : base
   const relanceCount = useRelances().length

@@ -48,7 +48,7 @@ export default function App() {
           <Route path="/relances" element={<Relances />} />
           {CLIENT.interestedPage && <Route path="/interesses" element={<Interesses />} />}
           {CLIENT.eligibleButton && <Route path="/eligibles" element={<Eligibles />} />}
-          {CLIENT.eligibleButton && <Route path="/publicites" element={<AdsPerformance />} />}
+          {CLIENT.adsPage && <Route path="/publicites" element={<AdsPerformance />} />}
           {CLIENT.waRelance && <Route path="/relance-whatsapp" element={<RelanceWhatsApp />} />}
           <Route path="/ajouter" element={<AddLead />} />
           <Route path="/admin" element={<Admin />} />
