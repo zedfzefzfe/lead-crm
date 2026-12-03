@@ -61,6 +61,61 @@ export default {
   waRelance: true,
   passwordDelete: true, // trash button on each lead, asks for the delete password (supabase/delete-password.sql)
 
+  // "Éligible" button = deposit paid and confirmed. Marking it (2 steps: tick + confirm) also sets
+  // the status to "Acompte payé" and sends a Meta "Purchase" (200 MAD) through the Conversions API
+  // ~2 h later (supabase/migrations/20261204_creart_eligible_capi.sql, api/capi-qualified.js).
+  eligibleButton: true,
+  eligibleStatuses: ['Contacté', 'Intéressée', 'Acompte payé', 'Confirmée'], // the client was reached
+  eligibleSetsStatus: 'Acompte payé', // status set when marking, unless already Acompte payé / Confirmée
+  eligibleCheck: true, // 2nd step: a box to tick before the confirm button works
+  capiStatus: true, // "Éligibles" page shows whether each lead was sent to Meta
+  texts: {
+    'col.eligible': { fr: 'Acompte', en: 'Deposit', ar: 'العربون' },
+    'eligible.mark': { fr: 'Marquer éligible', en: 'Mark eligible', ar: 'تحديد كمؤهلة' },
+    'eligible.on': { fr: 'Éligible', en: 'Eligible', ar: 'مؤهلة' },
+    'eligible.tooltip': {
+      fr: 'Cliquez seulement quand la cliente a payé l’acompte de 200 DH.',
+      en: 'Click only once the customer has paid the 200 MAD deposit.',
+      ar: 'اضغطي فقط عندما تدفع العميلة العربون (200 درهم).',
+    },
+    'eligible.locked': {
+      fr: 'Acompte payé, envoyé à Meta. Ce choix est définitif.',
+      en: 'Deposit paid, sent to Meta. This is final.',
+      ar: 'تم دفع العربون وإرساله إلى ميتا. هذا القرار نهائي.',
+    },
+    'eligible.notYet': {
+      fr: 'Disponible après l’appel (Contacté, Intéressée, Acompte payé ou Confirmée)',
+      en: 'Available after the call (Contacted, Interested, Deposit paid or Confirmed)',
+      ar: 'متاح بعد المكالمة (تم الاتصال، مهتمة، تم دفع العربون أو مؤكدة)',
+    },
+    'eligible.confirmTitle': { fr: 'Acompte bien reçu ?', en: 'Deposit received?', ar: 'هل تم استلام العربون؟' },
+    'eligible.confirmText': {
+      fr: '{x} passera « Éligible » et « Acompte payé », et Meta sera informé de cette réservation (Conversions API). Ce choix est définitif.',
+      en: '{x} will become “Eligible” and “Deposit paid”, and Meta will be told about this booking (Conversions API). This is final.',
+      ar: 'ستصبح {x} «مؤهلة» و«تم دفع العربون»، وسيتم إبلاغ ميتا بهذا الحجز. هذا القرار نهائي.',
+    },
+    'eligible.check': {
+      fr: 'Je confirme avoir reçu l’acompte de 200 DH (virement, CashPlus ou espèces).',
+      en: 'I confirm I received the 200 MAD deposit (transfer, CashPlus or cash).',
+      ar: 'أؤكد أنني استلمت العربون 200 درهم (تحويل، كاش بلوس أو نقداً).',
+    },
+    'eligible.confirmYes': { fr: 'Oui, acompte reçu', en: 'Yes, deposit received', ar: 'نعم، تم الاستلام' },
+    'eligible.undoText': {
+      fr: '{x} ne sera plus éligible et quittera la page Éligibles. Si Meta a déjà reçu la réservation, elle reste chez Meta. À utiliser seulement en cas d’erreur.',
+      en: '{x} will no longer be eligible and will leave the Eligible page. If Meta already received the booking, it stays there. Use only if it was a mistake.',
+      ar: 'لن تبقى {x} مؤهلة وستُزال من صفحة المؤهلات. إذا كانت ميتا قد استلمت الحجز فسيبقى لديها. استخدمي هذا فقط في حالة الخطأ.',
+    },
+    'nav.eligible': { fr: 'Éligibles', en: 'Eligible', ar: 'المؤهلات' },
+    'elig.title': { fr: 'Éligibles · acompte payé', en: 'Eligible · deposit paid', ar: 'المؤهلات · تم دفع العربون' },
+    'elig.subtitle': { fr: '{x} ayant payé l’acompte · envoyés à Meta (CAPI)', en: '{x} who paid the deposit · sent to Meta (CAPI)', ar: '{x} دفعن العربون · مُرسَلات إلى ميتا' },
+    'elig.emptyTitle': { fr: 'Aucune cliente éligible pour le moment', en: 'No eligible customers yet', ar: 'لا توجد عميلات مؤهلات حالياً' },
+    'elig.emptyText': {
+      fr: 'Quand une cliente paie l’acompte, cliquez sur « Marquer éligible » dans la liste des leads.',
+      en: 'When a customer pays the deposit, click “Mark eligible” in the leads list.',
+      ar: 'عندما تدفع العميلة العربون، اضغطي على «تحديد كمؤهلة» في قائمة العملاء.',
+    },
+  },
+
   whatsappMessage: (prenom, item) =>
     `Salam ${prenom} 😊\n` +
     `C'est Crea'rt Workshops. Merci pour votre intérêt pour ${item ? `l'atelier ${item}` : 'nos ateliers'} ✨\n` +

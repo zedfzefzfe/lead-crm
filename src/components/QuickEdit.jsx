@@ -152,10 +152,17 @@ export function EligibleToggle({ lead }) {
   const { isAdmin } = useLeads()
   const [confirming, setConfirming] = useState(null) // 'mark' | 'unmark' | null
   const [busy, setBusy] = useState(false)
+  const [checked, setChecked] = useState(false) // 2nd step (CLIENT.eligibleCheck): box to tick before confirming
 
+  const open = (what) => { setChecked(false); setConfirming(what) }
   const apply = async () => {
     setBusy(true)
-    await save({ eligible: confirming === 'mark' })
+    const changes = { eligible: confirming === 'mark' }
+    // Crea'rt: marking also moves the lead to "Acompte payé" (unless already further along)
+    if (confirming === 'mark' && CLIENT.eligibleSetsStatus && !(CLIENT.won || []).includes(lead.statut)) {
+      changes.statut = CLIENT.eligibleSetsStatus
+    }
+    await save(changes)
     setBusy(false)
     setConfirming(null)
   }
@@ -171,7 +178,7 @@ export function EligibleToggle({ lead }) {
   if (lead.eligible === true) {
     // Final for the team. Admins only can remove it, in case it was marked by mistake.
     control = isAdmin ? (
-      <button type="button" onClick={() => setConfirming('unmark')} title={t('eligible.adminUndo')} className={`${badge} transition-colors hover:bg-green-700`}>
+      <button type="button" onClick={() => open('unmark')} title={t('eligible.adminUndo')} className={`${badge} transition-colors hover:bg-green-700`}>
         {check}
         {t('eligible.on')}
       </button>
@@ -190,7 +197,7 @@ export function EligibleToggle({ lead }) {
     )
   } else {
     control = (
-      <button type="button" onClick={() => setConfirming('mark')} title={t('eligible.tooltip')} className="glow-btn">
+      <button type="button" onClick={() => open('mark')} title={t('eligible.tooltip')} className="glow-btn">
         <span>
           <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="currentColor" aria-hidden="true">
             <path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9zM18.5 15l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z" />
@@ -221,12 +228,18 @@ export function EligibleToggle({ lead }) {
             </div>
             <h2 className="whitespace-normal text-[17px] font-semibold text-ink">{t(unmark ? 'eligible.undoTitle' : 'eligible.confirmTitle')}</h2>
             <p className="mt-1.5 whitespace-normal text-[14px] font-normal text-muted">{t(unmark ? 'eligible.undoText' : 'eligible.confirmText', { x: lead.nom })}</p>
+            {!unmark && CLIENT.eligibleCheck && (
+              <label className="mt-4 flex cursor-pointer items-start gap-2.5 rounded-lg border border-line bg-sand/60 p-3 text-[14px] font-normal whitespace-normal text-ink">
+                <input type="checkbox" className="mt-0.5 h-4 w-4 shrink-0 accent-green-600" checked={checked} onChange={(e) => setChecked(e.target.checked)} />
+                <span>{t('eligible.check')}</span>
+              </label>
+            )}
             <div className="mt-6 flex justify-end gap-2">
               <button type="button" className="btn-ghost" disabled={busy} onClick={() => setConfirming(null)}>{t('cancel')}</button>
               <button
                 type="button"
-                className={`btn text-white ${unmark ? 'bg-red-600 hover:bg-red-700' : 'bg-green-600 hover:bg-green-700'}`}
-                disabled={busy}
+                className={`btn text-white disabled:cursor-not-allowed disabled:opacity-40 ${unmark ? 'bg-red-600 hover:bg-red-700' : 'bg-green-600 hover:bg-green-700'}`}
+                disabled={busy || (!unmark && CLIENT.eligibleCheck && !checked)}
                 onClick={apply}
               >
                 {t(unmark ? 'eligible.undoYes' : 'eligible.confirmYes')}
