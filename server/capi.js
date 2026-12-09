@@ -3,6 +3,9 @@
 //   Crea'rt (Vercel Function api/capi-qualified.js): "Purchase" 200 MAD to the Crea'rt pixel, set by env:
 //     META_DATASET_ID=2383779815693476  CAPI_EVENT_NAME=Purchase  CAPI_VALUE=200  CAPI_CURRENCY=MAD
 //     CAPI_SOURCE_LABEL=Crea'rt CRM
+//   Girl House (Vercel, own project): "Purchase" with the order total as value:
+//     META_DATASET_ID=<Girl House pixel>  CAPI_EVENT_NAME=Purchase  CAPI_VALUE_FIELD=montant_acompte
+//     CAPI_CURRENCY=MAD  CAPI_CONTENT_FIELD=produit  CAPI_SOURCE_LABEL=Girl House CRM
 // Server-side only. Plain JS, no dependencies, testable with Node.
 //
 // Flow, every ~15 min (Supabase pg_cron -> POST /api/capi-qualified with x-job-secret):
@@ -21,6 +24,8 @@ export function settings(env = {}) {
     sourceLabel: env.CAPI_SOURCE_LABEL || 'Bajaj Maroc CRM',
     value: Number.isFinite(value) && value > 0 ? value : null,
     currency: env.CAPI_CURRENCY || 'MAD',
+    valueField: env.CAPI_VALUE_FIELD || '', // lead column holding the value (e.g. order total); falls back to CAPI_VALUE
+    contentField: env.CAPI_CONTENT_FIELD || '', // lead column sent as content_name (e.g. product)
   }
 }
 const API_VERSION = 'v23.0'
@@ -67,7 +72,10 @@ export async function buildEvent(lead, env = {}) {
   if (clean(lead.fb_fbp)) user_data.fbp = clean(lead.fb_fbp) // not hashed (Meta spec)
 
   const custom_data = { event_source: 'crm', lead_event_source: cfg.sourceLabel }
-  if (cfg.value) { custom_data.value = cfg.value; custom_data.currency = cfg.currency } // required for Purchase
+  const leadValue = cfg.valueField ? Number(lead[cfg.valueField]) : NaN
+  const value = Number.isFinite(leadValue) && leadValue > 0 ? leadValue : cfg.value
+  if (value) { custom_data.value = value; custom_data.currency = cfg.currency } // required for Purchase
+  if (cfg.contentField && clean(lead[cfg.contentField])) custom_data.content_name = clean(lead[cfg.contentField])
   if (clean(lead.paiement)) custom_data.payment_type = clean(lead.paiement)
   if (clean(lead.situation_pro)) custom_data.employment_situation = clean(lead.situation_pro)
 
