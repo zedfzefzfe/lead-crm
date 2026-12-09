@@ -1,4 +1,4 @@
-# Lead CRM — Crea'rt Workshops & Bajaj Maroc
+# Lead CRM — Crea'rt Workshops, Bajaj Maroc & Girl House
 
 A small CRM for website / WhatsApp / Instagram leads. One codebase, deployed once per client
 (each client has its own Supabase database, its own Vercel link and its own logins — data never mixes).
@@ -170,3 +170,19 @@ server-side `QualifiedLead` event is sent to Meta (dataset `1438254284514631`), 
 - `functions/api/capi-qualified.js` + `server/capi.js`: Cloudflare Pages Function that builds and
   sends the events. Env: `META_CAPI_TOKEN` (secret), optional `META_CAPI_TEST_CODE`.
 - A Meta error never affects the CRM: it is logged and retried on the next run.
+
+## Girl House (third client, separate database and address)
+
+Fashion shop: orders from Instagram / WhatsApp (added by hand) and from the landing page.
+Statuses *Nouveau, Contacté, Pas de réponse, Confirmée, Expédiée, Livrée, Annulée, Retournée*;
+fields Produit, Taille, Total (DH). "Confirmer la commande" (tick + confirm) sets *Confirmée* and,
+~2 h later, sends a Meta **Purchase** with the order total (Conversions API, once per order).
+
+1. New Supabase project → run `supabase/schema-girlhouse.sql` (put your email in section 5 first).
+2. New Vercel project from this repo → env `VITE_CLIENT=girlhouse`, `VITE_SUPABASE_URL`,
+   `VITE_SUPABASE_ANON_KEY` (Girl House project), and for Meta: `META_CAPI_TOKEN` (secret),
+   `META_DATASET_ID`, `CAPI_EVENT_NAME=Purchase`, `CAPI_VALUE_FIELD=montant_acompte`,
+   `CAPI_CURRENCY=MAD`, `CAPI_CONTENT_FIELD=produit`, `CAPI_SOURCE_LABEL=Girl House CRM`.
+3. Once online → run `supabase/girlhouse-capi-cron.sql` with the CRM address.
+4. Landing page → `landing-page/girlhouse-crm-order.js`, call `ghSaveOrder({...})` after each order.
+
