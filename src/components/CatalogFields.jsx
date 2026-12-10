@@ -62,7 +62,8 @@ export default function CatalogFields({ form, setForm }) {
         <div className="flex flex-wrap gap-2">
           {(product?.colors || []).map((c) => (
             <button key={c} type="button" onClick={() => setForm({ ...form, couleur: c })} aria-pressed={form.couleur === c}
-              className={`h-9 rounded-full border px-4 text-[13px] font-medium transition-colors ${form.couleur === c ? 'border-ink bg-ink text-white' : 'border-line bg-white text-ink hover:bg-sand'}`}>
+              className={`inline-flex h-9 items-center gap-2 rounded-full border ps-2 pe-4 text-[13px] font-medium transition-colors ${form.couleur === c ? 'border-ink bg-ink text-white' : 'border-line bg-white text-ink hover:bg-sand'}`}>
+              <span aria-hidden="true" className="h-5 w-5 shrink-0 rounded-full border border-black/15" style={{ background: CLIENT.swatches?.[c] || 'transparent' }} />
               {tv(c)}
             </button>
           ))}

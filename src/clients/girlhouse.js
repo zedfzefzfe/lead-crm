@@ -44,14 +44,17 @@ export default {
   // Articles sold: "Ajouter un lead" offers article -> colour -> size -> quantity and fills the total.
   // To add an article: one more line here (name, price in DH, colours, sizes).
   catalog: [
-    { name: 'Manteau long à épaulettes en cachemire', price: 599, colors: ['Gris', 'Écru'], sizes: ['S', 'M', 'L', 'XL', 'XXL', '3XL'] },
+    { name: 'Manteau long à épaulettes en cachemire', price: 599, colors: ['Gris', 'Écru', 'Anthracite', 'Noir'], sizes: ['S', 'M', 'L', 'XL', 'XXL', '3XL'] },
     { name: 'Manteau à ceinture', price: 549, colors: ['Prune', 'Taupe'], sizes: ['S', 'M', 'L', 'XL', 'XXL', '3XL'] },
   ],
   item: { key: 'produit', label: 'Produit', plural: 'produits', default: 'Manteau long à épaulettes en cachemire', options: ['Manteau long à épaulettes en cachemire', 'Manteau à ceinture'] },
   extraFields: [
     { key: 'taille', label: 'Taille', options: ['S', 'M', 'L', 'XL', 'XXL', '3XL'] },
-    { key: 'couleur', label: 'Couleur', options: ['Gris', 'Écru', 'Prune', 'Taupe'] },
+    { key: 'couleur', label: 'Couleur', options: ['Gris', 'Écru', 'Anthracite', 'Noir', 'Prune', 'Taupe'] },
   ],
+  // Swatch shown next to each colour: same hex as the landing page swatches (product.html);
+  // Prune / Taupe picked from the photos of the Manteau à ceinture.
+  swatches: { Gris: '#8e9aa1', Écru: '#e4ddcc', Anthracite: '#47484c', Noir: '#1a1a1c', Prune: '#5b2d4e', Taupe: '#857a74' },
   showAcompte: true, // montant_acompte = order total, shown as "Total"
   showContactPref: false,
   quickRelance: false,
