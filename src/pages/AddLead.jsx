@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import CatalogFields, { catalogInitial, catalogRow } from '../components/CatalogFields'
 import { useNavigate } from 'react-router-dom'
 import PageHeader from '../components/PageHeader'
 import { t, tv } from '../lib/i18n'
@@ -18,6 +19,7 @@ export default function AddLead() {
     source: 'whatsapp',
     statut: 'Nouveau',
     notes: '',
+    ...catalogInitial(),
   })
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -44,6 +46,8 @@ export default function AddLead() {
         ...Object.fromEntries(EXTRA_FIELDS.filter((x) => form[x.key]).map((x) => [x.key, form[x.key]])),
         // Crea'rt: what the team types here is a follow-up, not form answers
         ...(CLIENT.followUp ? { notes: '', suivi: form.notes.trim() || null } : {}),
+        // Girl's House: article, colour, size, total from the catalogue (qty / total are not columns)
+        ...catalogRow(form),
       })
       navigate(`/leads/${lead.id}`)
     } catch (err) {
@@ -74,6 +78,10 @@ export default function AddLead() {
           <label className="label">{t('add.city')}</label>
           <input className="input" value={form.ville} onChange={set('ville')} />
         </div>
+        {CLIENT.catalog ? (
+          <CatalogFields form={form} setForm={setForm} />
+        ) : (
+        <>
         <div className="sm:col-span-2">
           <label className="label">{tv(ITEM.label)}</label>
           <input className="input" list="items" value={form[ITEM.key]} onChange={set(ITEM.key)} />
@@ -88,6 +96,8 @@ export default function AddLead() {
             </select>
           </div>
         ))}
+        </>
+        )}
         <div>
           <label className="label">{t('add.source')}</label>
           <select className="input" value={form.source} onChange={set('source')}>

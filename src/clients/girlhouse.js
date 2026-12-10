@@ -41,11 +41,16 @@ export default {
 
   sourceLabels: { landing: 'Site web', whatsapp: 'WhatsApp', instagram: 'Instagram', autre: 'Autre' },
 
-  // Same product, sizes and colours as the landing page (girl-fashion-landing-page/product.html).
-  item: { key: 'produit', label: 'Produit', plural: 'produits', default: 'Manteau long à épaulettes en cachemire', options: ['Manteau long à épaulettes en cachemire'] },
+  // Articles sold: "Ajouter un lead" offers article -> colour -> size -> quantity and fills the total.
+  // To add an article: one more line here (name, price in DH, colours, sizes).
+  catalog: [
+    { name: 'Manteau long à épaulettes en cachemire', price: 599, colors: ['Gris', 'Écru'], sizes: ['S', 'M', 'L', 'XL', 'XXL', '3XL'] },
+    { name: 'Manteau à ceinture', price: 549, colors: ['Prune', 'Taupe'], sizes: ['S', 'M', 'L', 'XL', 'XXL', '3XL'] },
+  ],
+  item: { key: 'produit', label: 'Produit', plural: 'produits', default: 'Manteau long à épaulettes en cachemire', options: ['Manteau long à épaulettes en cachemire', 'Manteau à ceinture'] },
   extraFields: [
     { key: 'taille', label: 'Taille', options: ['S', 'M', 'L', 'XL', 'XXL', '3XL'] },
-    { key: 'couleur', label: 'Couleur', options: ['Gris', 'Écru'] },
+    { key: 'couleur', label: 'Couleur', options: ['Gris', 'Écru', 'Prune', 'Taupe'] },
   ],
   showAcompte: true, // montant_acompte = order total, shown as "Total"
   showContactPref: false,
