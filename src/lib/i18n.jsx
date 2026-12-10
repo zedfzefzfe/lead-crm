@@ -402,6 +402,8 @@ const VALUES = {
   'Manteau long à épaulettes en cachemire': { en: 'Long cashmere coat with shoulder pads', ar: 'معطف طويل من الكشمير بكتّافات' },
   'Manteau à ceinture': { en: 'Belted coat', ar: 'معطف بحزام' },
   Prune: { en: 'Plum', ar: 'برقوقي' },
+  Anthracite: { en: 'Charcoal', ar: 'رمادي فحمي' },
+  Noir: { en: 'Black', ar: 'أسود' },
   Taupe: { en: 'Taupe', ar: 'رمادي بني' },
   'Essai programmé': { en: 'Test ride booked', ar: 'تجربة مبرمجة' },
   Vendu: { en: 'Sold', ar: 'تم البيع' },
