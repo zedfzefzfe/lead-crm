@@ -62,6 +62,21 @@ export default {
   // The button only shows once the client was reached on the phone (an eligible lead keeps its badge whatever the status).
   eligibleStatuses: ['Contacté', 'Intéressé', 'Essai programmé', 'Vendu'],
 
+  // "Note" column = the sales team's own notes (leads.suivi), kept apart from the
+  // read-only form signature ("Formulaire" = the notes column, written by the website
+  // test-ride form). The form answers can no longer be edited/erased by mistake in the
+  // list (supabase/migrations/20261211_bajaj_suivi.sql).
+  followUp: true,
+  texts: {
+    'col.note': { fr: 'Formulaire', en: 'Form', ar: 'الاستمارة' },
+    'col.suivi': { fr: 'Note', en: 'Note', ar: 'ملاحظة' },
+    'lead.notes': { fr: 'Réponses du formulaire', en: 'Form answers', ar: 'أجوبة الاستمارة' },
+    'lead.suivi': { fr: 'Note commerciale', en: 'Sales note', ar: 'ملاحظة تجارية' },
+    'add.notes': { fr: 'Note', en: 'Note', ar: 'ملاحظة' },
+    'suivi.add': { fr: 'Ajouter une note…', en: 'Add a note…', ar: 'أضف ملاحظة…' },
+    'suivi.placeholder': { fr: 'Résultat de l’appel, rappel, disponibilité…', en: 'Result of the call, callback, availability…', ar: 'نتيجة المكالمة، معاودة الاتصال، التوفر…' },
+  },
+
   whatsappMessage: (prenom, item) =>
     `Salam ${prenom} 👋\n` +
     `C'est Bajaj Maroc. Merci pour votre demande d'essai${item ? ` de la ${item}` : ''} 🏍️\n` +
