@@ -40,7 +40,7 @@ export default {
   sourceLabels: { landing: 'Landing page', whatsapp: 'WhatsApp', instagram: 'Instagram', autre: 'Autre' },
 
   // What the lead is interested in (column name in the leads table).
-  item: { key: 'atelier', label: 'Atelier', plural: 'ateliers', default: 'Bougies Casa 12 Déc', options: ['Bougies Casa 12 Déc', 'Bougies Casa 26 Déc', 'Bougies Casa 15 Nov', 'Bougies Tanger 21 Nov'] },
+  item: { key: 'atelier', label: 'Atelier', plural: 'ateliers', default: 'Bougies Casa 26 Déc', options: ['Bougies Casa 26 Déc', 'Bougies Casa 12 Déc', 'Bougies Casa 15 Nov', 'Bougies Tanger 21 Nov'] },
   // Focus: the CRM shows only these ateliers (each = words that must all be in the atelier name).
   // Other leads are hidden, never deleted; "Afficher tous les ateliers" on the Leads page shows them.
   focusAteliers: [
