@@ -7,6 +7,7 @@ import { PageTitle } from '@/components/Layout'
 import { CityTabs } from '@/components/CityTabs'
 import { CityBadge, RelanceBadge, StageBadge } from '@/components/Badges'
 import { WhatsAppButton } from '@/components/WhatsAppButton'
+import { LeadNoteCell } from '@/components/LeadNoteCell'
 import { useQuickAdd } from '@/components/QuickAdd'
 import { useAuth } from '@/lib/auth'
 import { useCity, matchCity } from '@/lib/city'
@@ -98,6 +99,7 @@ export default function Leads() {
                 {needsFollowUp(l) && <RelanceBadge />}
                 {l.next_appt_at && <span>RDV {fmtRelative(l.next_appt_at)}</span>}
               </div>
+              {l.notes && <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{l.notes}</p>}
             </div>
             <WhatsAppButton compact leadId={l.id} phone={l.phone} fullName={l.full_name} />
           </div>
@@ -110,6 +112,7 @@ export default function Leads() {
           <thead className="bg-secondary/60 text-left text-xs text-muted-foreground">
             <tr>
               <th className="px-3 py-2.5 font-medium">Client</th>
+              <th className="w-[26%] px-3 py-2.5 font-medium">Note</th>
               <th className="px-3 py-2.5 font-medium">Étape</th>
               <th className="px-3 py-2.5 font-medium">Service</th>
               <th className="px-3 py-2.5 font-medium">Source</th>
@@ -130,6 +133,7 @@ export default function Leads() {
                   </div>
                   <div className="text-xs text-muted-foreground">{displayPhone(l.phone)} · ajouté {fmtDay(l.created_at)}</div>
                 </td>
+                <td className="px-1.5 py-1.5 align-middle"><LeadNoteCell leadId={l.id} notes={l.notes} /></td>
                 <td className="px-3 py-2.5"><StageBadge stage={l.stage} /></td>
                 <td className="px-3 py-2.5">{SERVICE_LABEL[l.service]}</td>
                 <td className="px-3 py-2.5">
