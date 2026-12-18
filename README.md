@@ -1,4 +1,4 @@
-# Lead CRM — Crea'rt Workshops, Bajaj Maroc & Girl House
+# Lead CRM — Crea'rt Workshops, Bajaj Maroc, Girl House & Zethnika
 
 A small CRM for website / WhatsApp / Instagram leads. One codebase, deployed once per client
 (each client has its own Supabase database, its own Vercel link and its own logins — data never mixes).
@@ -186,3 +186,26 @@ fields Produit, Taille, Total (DH). "Confirmer la commande" (tick + confirm) set
 3. Once online → run `supabase/girlhouse-capi-cron.sql` with the CRM address.
 4. Landing page → `landing-page/girlhouse-crm-order.js`, call `ghSaveOrder({...})` after each order.
 
+
+## Zethnika — L'Atelier Bouquet (fourth client, separate database and address)
+
+Same CRM as Crea'rt (statuses *Nouveau, Contacté, Pas de réponse, Intéressée, Acompte payé, Confirmée,
+Perdue*; call attempts max 6; form answers + Suivi; Éligible = deposit paid; delete with password),
+in Zethnika's brand colours (brown `#8b6d4b`) with a **150 DH** deposit. Config: [`src/clients/zethnika.js`](src/clients/zethnika.js).
+
+1. **Supabase:** new project (e.g. `zethnika-crm`). In [`supabase/schema-zethnika.sql`](supabase/schema-zethnika.sql)
+   put the admin email (section 8) and the delete password (section 10), then run it in the SQL Editor.
+   Create the team accounts (Authentication → Users → Add user, *Auto Confirm*), then turn off "Allow new users to sign up".
+2. **Vercel:** Add New → Project → import this repository again (e.g. `zethnika-crm`), env:
+   | Key | Value |
+   |---|---|
+   | `VITE_CLIENT` | `zethnika` |
+   | `VITE_SUPABASE_URL` | the Zethnika project URL |
+   | `VITE_SUPABASE_ANON_KEY` | the Zethnika publishable / anon key |
+   Then turn off Settings → Deployment Protection.
+3. **Meta "Purchase" when a lead is marked Éligible (optional):** add `META_CAPI_TOKEN` (secret), `META_DATASET_ID`
+   (Zethnika pixel), `CAPI_EVENT_NAME=Purchase`, `CAPI_VALUE=150`, `CAPI_CURRENCY=MAD`, `CAPI_SOURCE_LABEL=Zethnika CRM`,
+   redeploy, then run [`supabase/zethnika-capi-cron.sql`](supabase/zethnika-capi-cron.sql) with the CRM address.
+4. **Landing page (`zethnika` repo, `/atelier-bouquet`):** in `src/pages/Reservation.tsx`, fill
+   `ATELIER.crm = { url, anonKey, atelier: 'Bouquet Casa' }` with the same URL and publishable key.
+   The page already saves the lead at step 1 and updates the answers through `set_form_answers`, like Crea'rt.
