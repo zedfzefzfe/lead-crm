@@ -8,8 +8,9 @@ export default {
     name: 'Zethnika',
     tagline: 'Atelier Bouquet · CRM',
     title: 'Zethnika CRM',
-    logo: null, // no logo file yet: letter mark "Z" + name. To add one: public/clients/zethnika-logo.png
-    favicon: null,
+    logo: '/clients/zethnika-logo.png', // script logo in brand brown (from the client's white logo)
+    logoBig: true, // shown large: full sidebar width, big on the login page
+    favicon: '/clients/zethnika-favicon.png',
   },
   // Zethnika site palette: brown #8b6d4b (main), warm #b9a79e, dark #423d3f.
   theme: {
