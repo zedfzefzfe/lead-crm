@@ -132,7 +132,10 @@ export default function Layout({ user, children }) {
 // Client logo if there is one (e.g. Bajaj), otherwise a letter mark + name.
 export function Brand({ size = 'md' }) {
   if (CLIENT.brand.logo) {
-    const cls = size === 'sm' ? 'h-10 w-auto' : 'h-auto w-auto max-h-24 max-w-full'
+    // brand.logoBig: wide script logos (Zethnika) fill the sidebar width and get a taller phone header.
+    const cls = CLIENT.brand.logoBig
+      ? (size === 'sm' ? 'h-12 w-auto' : 'mx-auto h-auto w-full')
+      : (size === 'sm' ? 'h-10 w-auto' : 'h-auto w-auto max-h-24 max-w-full')
     return <img src={CLIENT.brand.logo} alt={CLIENT.brand.name} className={`${cls} object-contain`} />
   }
   return (
