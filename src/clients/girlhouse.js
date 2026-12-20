@@ -46,15 +46,18 @@ export default {
   catalog: [
     { name: 'Manteau long à épaulettes en cachemire', price: 599, colors: ['Gris', 'Écru', 'Anthracite', 'Noir'], sizes: ['S', 'M', 'L', 'XL', 'XXL', '3XL'] },
     { name: 'Manteau à ceinture', price: 549, colors: ['Prune', 'Taupe'], sizes: ['S', 'M', 'L', 'XL', 'XXL', '3XL'] },
+    { name: 'Manteau court ceinturé', price: 579, colors: ['Prune', 'Noir', 'Beige', 'Taupe'], sizes: ['S', 'M', 'L', 'XL', 'XXL', '3XL'] },
+    { name: 'Jacket peau lainée', price: 479, colors: ['Noir', 'Marron'], sizes: ['S', 'M', 'L', 'XL', 'XXL', '3XL'] },
+    { name: 'Ensemble veste + pantalon', price: 369, colors: ['Bleu marine', 'Marron', 'Noir', 'Bordeaux'], sizes: ['S', 'M', 'L', 'XL', 'XXL', '3XL'] },
   ],
-  item: { key: 'produit', label: 'Produit', plural: 'produits', default: 'Manteau long à épaulettes en cachemire', options: ['Manteau long à épaulettes en cachemire', 'Manteau à ceinture'] },
+  item: { key: 'produit', label: 'Produit', plural: 'produits', default: 'Manteau long à épaulettes en cachemire', options: ['Manteau long à épaulettes en cachemire', 'Manteau à ceinture', 'Manteau court ceinturé', 'Jacket peau lainée', 'Ensemble veste + pantalon'] },
   extraFields: [
     { key: 'taille', label: 'Taille', options: ['S', 'M', 'L', 'XL', 'XXL', '3XL'] },
-    { key: 'couleur', label: 'Couleur', options: ['Gris', 'Écru', 'Anthracite', 'Noir', 'Prune', 'Taupe'] },
+    { key: 'couleur', label: 'Couleur', options: ['Gris', 'Écru', 'Anthracite', 'Noir', 'Prune', 'Taupe', 'Beige', 'Marron', 'Bleu marine', 'Bordeaux'] },
   ],
   // Swatch shown next to each colour: same hex as the landing page swatches (product.html);
   // Prune / Taupe picked from the photos of the Manteau à ceinture.
-  swatches: { Gris: '#8e9aa1', Écru: '#e4ddcc', Anthracite: '#47484c', Noir: '#1a1a1c', Prune: '#5b2d4e', Taupe: '#857a74' },
+  swatches: { Gris: '#8e9aa1', Écru: '#e4ddcc', Anthracite: '#47484c', Noir: '#1a1a1c', Prune: '#5b2d4e', Taupe: '#857a74', Beige: '#cdbb9a', Marron: '#6b4327', 'Bleu marine': '#28334f', Bordeaux: '#6e2a38' },
   showAcompte: true, // montant_acompte = order total, shown as "Total"
   showContactPref: false,
   quickRelance: false,
