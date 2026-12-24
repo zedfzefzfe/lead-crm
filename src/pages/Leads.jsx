@@ -28,10 +28,23 @@ export default function Leads() {
 
   const items = useMemo(() => [...new Set(leads.map((l) => l[ITEM.key]).filter(Boolean))].sort(), [leads])
 
+  // Bajaj: by default show only leads from the new qualification form (created on/after
+  // CLIENT.newLeadsSince). Older ones are hidden (not deleted) behind a toggle.
+  const showOld = params.get('anciens') === '1'
+  const newSince = CLIENT.newLeadsSince
+  const scoped = useMemo(
+    () => (newSince && !showOld ? leads.filter((l) => toISODate(new Date(l.created_at)) >= newSince) : leads),
+    [leads, newSince, showOld]
+  )
+  const oldCount = useMemo(
+    () => (newSince ? leads.filter((l) => toISODate(new Date(l.created_at)) < newSince).length : 0),
+    [leads, newSince]
+  )
+
   const filtered = useMemo(() => {
     const q = f.q.toLowerCase().trim()
     const qDigits = q.replace(/\D/g, '')
-    return leads.filter((l) => {
+    return scoped.filter((l) => {
       if (f.statut && l.statut !== f.statut) return false
       if (f.atelier && l[ITEM.key] !== f.atelier) return false
       if (f.source && l.source !== f.source) return false
@@ -45,13 +58,13 @@ export default function Leads() {
       }
       return true
     })
-  }, [leads, f.q, f.statut, f.atelier, f.source, f.du, f.au])
+  }, [scoped, f.q, f.statut, f.atelier, f.source, f.du, f.au])
 
   const hasFilters = FILTERS.some((k) => f[k])
 
   return (
     <div>
-      <PageHeader title={t('nav.leads')} subtitle={hasFilters ? t('leads.countOf', { x: filtered.length, y: leads.length }) : t('leads.count', { x: leads.length })}>
+      <PageHeader title={t('nav.leads')} subtitle={hasFilters ? t('leads.countOf', { x: filtered.length, y: scoped.length }) : t('leads.count', { x: scoped.length })}>
         <Link to="/ajouter" className="btn-gold hidden md:inline-flex">
           <span className="text-[16px] leading-none">+</span> {t('nav.add')}
         </Link>
@@ -65,6 +78,18 @@ export default function Leads() {
           </span>
           <button type="button" onClick={() => setShowAll(!showAll)} className="font-medium text-gold-ink underline-offset-2 hover:underline">
             {showAll ? t('focus.back') : t('focus.showAll')}
+          </button>
+        </div>
+      )}
+
+      {/* Bajaj: new-qualification leads only, with a toggle to reveal the past ones */}
+      {newSince && (
+        <div className={`mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border px-3 py-2 text-[13px] ${showOld ? 'border-line bg-white text-muted' : 'border-gold/40 bg-gold/5 text-ink'}`}>
+          <span>
+            {showOld ? t('anciens.showing') : <>{t('anciens.newOnly')}{oldCount > 0 && <span className="text-muted"> · {t('anciens.hidden', { x: oldCount })}</span>}</>}
+          </span>
+          <button type="button" onClick={() => setFilter('anciens', showOld ? '' : '1')} className="font-medium text-gold-ink underline-offset-2 hover:underline">
+            {showOld ? t('anciens.hide') : t('anciens.show')}
           </button>
         </div>
       )}

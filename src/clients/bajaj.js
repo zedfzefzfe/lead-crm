@@ -67,6 +67,9 @@ export default {
   // test-ride form). The form answers can no longer be edited/erased by mistake in the
   // list (supabase/migrations/20261211_bajaj_suivi.sql).
   followUp: true,
+  // Leads list shows only new-qualification-form leads (created on/after this date)
+  // by default; older ones hide behind a toggle. Change the date if the form launched later.
+  newLeadsSince: '2026-12-11',
   texts: {
     'col.note': { fr: 'Formulaire', en: 'Form', ar: 'الاستمارة' },
     'col.suivi': { fr: 'Note', en: 'Note', ar: 'ملاحظة' },
