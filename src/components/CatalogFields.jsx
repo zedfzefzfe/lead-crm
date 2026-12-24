@@ -44,14 +44,18 @@ export default function CatalogFields({ form, setForm }) {
     <>
       <div className="sm:col-span-2">
         <label className="label">{t('cat.article')}</label>
-        <div className="grid gap-2 sm:grid-cols-2">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {CLIENT.catalog.map((p) => {
             const on = p.name === form[ITEM.key]
             return (
               <button key={p.name} type="button" onClick={() => pickProduct(p.name)} aria-pressed={on}
-                className={`rounded-md border px-3 py-2.5 text-start transition-colors ${on ? 'border-gold bg-gold/5 ring-3 ring-gold/15' : 'border-line bg-white hover:bg-sand/50'}`}>
-                <span className="block text-[14px] font-medium text-ink">{tv(p.name)}</span>
-                <span className="mt-0.5 block text-[12px] text-muted">{t('cat.price', { x: p.price })} · {p.colors.map(tv).join(' / ')}</span>
+                className={`flex flex-col overflow-hidden rounded-md border text-start transition-colors ${on ? 'border-gold bg-gold/5 ring-3 ring-gold/15' : 'border-line bg-white hover:bg-sand/50'}`}>
+                {p.photo && <img src={p.photo} alt="" className="aspect-[3/4] w-full bg-sand object-cover" />}
+                <span className="block px-3 py-2.5">
+                  <span className="block text-[14px] font-medium text-ink">{tv(p.name)}</span>
+                  <span className="mt-0.5 block text-[14px] font-semibold text-ink">{t('cat.price', { x: p.price })}</span>
+                  <span className="mt-0.5 block text-[12px] text-muted">{p.colors.map(tv).join(' / ')}</span>
+                </span>
               </button>
             )
           })}

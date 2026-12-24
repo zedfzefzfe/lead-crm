@@ -42,13 +42,14 @@ export default {
   sourceLabels: { landing: 'Site web', whatsapp: 'WhatsApp', instagram: 'Instagram', autre: 'Autre' },
 
   // Articles sold: "Ajouter un lead" offers article -> colour -> size -> quantity and fills the total.
-  // To add an article: one more line here (name, price in DH, colours, sizes).
+  // To add an article: one more line here (name, price in DH, colours, sizes)
+  // and its picture in public/clients/girlhouse/ (portrait 3:4; optional).
   catalog: [
-    { name: 'Manteau long à épaulettes en cachemire', price: 599, colors: ['Gris', 'Écru', 'Anthracite', 'Noir'], sizes: ['S', 'M', 'L', 'XL', 'XXL', '3XL'] },
-    { name: 'Manteau à ceinture', price: 549, colors: ['Prune', 'Taupe'], sizes: ['S', 'M', 'L', 'XL', 'XXL', '3XL'] },
-    { name: 'Manteau court ceinturé', price: 450, colors: ['Prune', 'Noir', 'Beige', 'Taupe'], sizes: ['S', 'M', 'L', 'XL', 'XXL', '3XL'] },
-    { name: 'Jacket peau lainée', price: 479, colors: ['Noir', 'Marron'], sizes: ['S', 'M', 'L', 'XL', 'XXL', '3XL'] },
-    { name: 'Ensemble veste + pantalon', price: 369, colors: ['Bleu marine', 'Marron', 'Noir', 'Bordeaux'], sizes: ['S', 'M', 'L', 'XL', 'XXL', '3XL'] },
+    { name: 'Manteau long à épaulettes en cachemire', photo: '/clients/girlhouse/manteau-long.jpg', price: 599, colors: ['Gris', 'Écru', 'Anthracite', 'Noir'], sizes: ['S', 'M', 'L', 'XL', 'XXL', '3XL'] },
+    { name: 'Manteau à ceinture', photo: '/clients/girlhouse/manteau-a-ceinture.jpg', price: 549, colors: ['Prune', 'Taupe'], sizes: ['S', 'M', 'L', 'XL', 'XXL', '3XL'] },
+    { name: 'Manteau court ceinturé', photo: '/clients/girlhouse/manteau-court.jpg', price: 450, colors: ['Prune', 'Noir', 'Beige', 'Taupe'], sizes: ['S', 'M', 'L', 'XL', 'XXL', '3XL'] },
+    { name: 'Jacket peau lainée', photo: '/clients/girlhouse/jacket.jpg', price: 450, colors: ['Noir', 'Marron'], sizes: ['S', 'M', 'L', 'XL', 'XXL', '3XL'] },
+    { name: 'Ensemble veste + pantalon', photo: '/clients/girlhouse/ensemble.jpg', price: 369, colors: ['Bleu marine', 'Marron', 'Noir', 'Bordeaux'], sizes: ['S', 'M', 'L', 'XL', 'XXL', '3XL'] },
   ],
   item: { key: 'produit', label: 'Produit', plural: 'produits', default: 'Manteau long à épaulettes en cachemire', options: ['Manteau long à épaulettes en cachemire', 'Manteau à ceinture', 'Manteau court ceinturé', 'Jacket peau lainée', 'Ensemble veste + pantalon'] },
   extraFields: [
