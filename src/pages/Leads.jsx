@@ -28,18 +28,22 @@ export default function Leads() {
 
   const items = useMemo(() => [...new Set(leads.map((l) => l[ITEM.key]).filter(Boolean))].sort(), [leads])
 
-  // Bajaj: by default show only leads from the new qualification form (created on/after
-  // CLIENT.newLeadsSince). Older ones are hidden (not deleted) behind a toggle.
-  const showOld = params.get('anciens') === '1'
-  const newSince = CLIENT.newLeadsSince
+  // Bajaj quick view: default to TODAY's leads; chips widen to 7 / 30 days / all.
+  // An explicit date filter (du/au) takes over the window.
+  const view = params.get('vue') || 'today'
+  const customDates = Boolean(f.du || f.au)
+  const rangeFloor = useMemo(() => {
+    if (!CLIENT.quickView || customDates || view === 'all') return null
+    const d = new Date(); d.setHours(0, 0, 0, 0)
+    if (view === '7d') d.setDate(d.getDate() - 6)
+    else if (view === '30d') d.setDate(d.getDate() - 29)
+    return toISODate(d)
+  }, [view, customDates])
   const scoped = useMemo(
-    () => (newSince && !showOld ? leads.filter((l) => toISODate(new Date(l.created_at)) >= newSince) : leads),
-    [leads, newSince, showOld]
+    () => (rangeFloor ? leads.filter((l) => toISODate(new Date(l.created_at)) >= rangeFloor) : leads),
+    [leads, rangeFloor]
   )
-  const oldCount = useMemo(
-    () => (newSince ? leads.filter((l) => toISODate(new Date(l.created_at)) < newSince).length : 0),
-    [leads, newSince]
-  )
+  const hiddenOlder = leads.length - scoped.length
 
   const filtered = useMemo(() => {
     const q = f.q.toLowerCase().trim()
@@ -82,15 +86,21 @@ export default function Leads() {
         </div>
       )}
 
-      {/* Bajaj: new-qualification leads only, with a toggle to reveal the past ones */}
-      {newSince && (
-        <div className={`mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border px-3 py-2 text-[13px] ${showOld ? 'border-line bg-white text-muted' : 'border-gold/40 bg-gold/5 text-ink'}`}>
-          <span>
-            {showOld ? t('anciens.showing') : <>{t('anciens.newOnly')}{oldCount > 0 && <span className="text-muted"> · {t('anciens.hidden', { x: oldCount })}</span>}</>}
-          </span>
-          <button type="button" onClick={() => setFilter('anciens', showOld ? '' : '1')} className="font-medium text-gold-ink underline-offset-2 hover:underline">
-            {showOld ? t('anciens.hide') : t('anciens.show')}
-          </button>
+      {/* Bajaj quick view: today by default; chips widen the window */}
+      {CLIENT.quickView && (
+        <div className="mb-3 flex flex-wrap items-center gap-2 text-[13px]">
+          <span className="text-muted">{t('view.label')}</span>
+          {[['today', 'view.today'], ['7d', 'view.7d'], ['30d', 'view.30d'], ['all', 'view.all']].map(([v, k]) => (
+            <button
+              key={v}
+              type="button"
+              onClick={() => setFilter('vue', v === 'today' ? '' : v)}
+              className={`rounded-full border px-3 py-1 font-medium ${view === v && !customDates ? 'border-gold/50 bg-gold/10 text-ink' : 'border-line bg-white text-muted hover:text-ink'}`}
+            >
+              {t(k)}
+            </button>
+          ))}
+          {hiddenOlder > 0 && <span className="text-muted">· {t('view.hidden', { x: hiddenOlder })}</span>}
         </div>
       )}
 
