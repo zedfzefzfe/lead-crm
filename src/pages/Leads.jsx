@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { Fragment, useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useLeads } from '../lib/leads'
 import { CLIENT, EXTRA_FIELDS, ITEM, STATUTS, SOURCES, SOURCE_LABELS } from '../lib/constants'
@@ -65,6 +65,15 @@ export default function Leads() {
   }, [scoped, f.q, f.statut, f.atelier, f.source, f.du, f.au])
 
   const hasFilters = FILTERS.some((k) => f[k])
+
+  // Clients with a priority rule get two blocks: call the first one before the second.
+  // A lead the team already marked eligible always stays in the first block.
+  const groups = useMemo(() => {
+    if (!CLIENT.priority) return [{ key: 'all', rows: filtered }]
+    const hot = [], check = []
+    filtered.forEach((l) => (l.eligible || CLIENT.priority(l) ? hot : check).push(l))
+    return [{ key: 'prio.hot', rows: hot }, { key: 'prio.check', rows: check }].filter((g) => g.rows.length)
+  }, [filtered])
 
   return (
     <div>
@@ -140,7 +149,12 @@ export default function Leads() {
 
       {/* Mobile: cards */}
       <div className="mt-4 grid gap-2.5 md:hidden">
-        {filtered.map((l) => <LeadCard key={l.id} lead={l} />)}
+        {groups.map((g) => (
+          <Fragment key={g.key}>
+            {g.key !== 'all' && <h2 className="mt-2 text-[14px] font-semibold text-ink">{t(g.key)} ({g.rows.length})</h2>}
+            {g.rows.map((l) => <LeadCard key={l.id} lead={l} />)}
+          </Fragment>
+        ))}
       </div>
 
       {/* Desktop: table */}
@@ -163,8 +177,14 @@ export default function Leads() {
                 {CLIENT.passwordDelete && <th className="w-10 px-1 py-2.5"><span className="sr-only">{t('del.button')}</span></th>}
               </tr>
             </thead>
-            <tbody className="divide-y divide-line">
-              {filtered.map((l) => (
+            {groups.map((g) => (
+            <tbody key={g.key} className="divide-y divide-line border-t border-line">
+              {g.key !== 'all' && (
+                <tr className={g.key === 'prio.hot' ? 'bg-gold/10' : 'bg-sand'}>
+                  <th colSpan={20} className="px-4 py-2.5 text-start text-[13px] font-semibold text-ink">{t(g.key)} ({g.rows.length})</th>
+                </tr>
+              )}
+              {g.rows.map((l) => (
                 <tr key={l.id} className="align-top transition-colors hover:bg-sand/30">
                   <td className="px-4 py-3">
                     <Link to={`/leads/${l.id}`} title={l.nom} className="block max-w-[16rem] truncate font-medium text-ink hover:text-gold-ink">
@@ -200,6 +220,7 @@ export default function Leads() {
                 </tr>
               ))}
             </tbody>
+            ))}
           </table>
         </div>
       )}

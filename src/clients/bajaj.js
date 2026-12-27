@@ -66,11 +66,24 @@ export default {
   // read-only form signature ("Formulaire" = the notes column, written by the website
   // test-ride form). The form answers can no longer be edited/erased by mistake in the
   // list (supabase/migrations/20261211_bajaj_suivi.sql).
+  // Leads list is split in two so the team calls the hot leads first. Same rule as the
+  // Meta pixel on the website (test-ride form): finished form, not "essai d'abord",
+  // cash, or credit with a status that can be financed.
+  priority: (lead) => {
+    const form = lead.notes || ''
+    if (form.startsWith('⏸') || form.startsWith('⚠') || /essai d'abord/i.test(form)) return false
+    if (/comptant/i.test(lead.paiement || '')) return true
+    const situation = lead.situation_pro || ''
+    if (!situation || situation === 'Autre') return false
+    return !/militaire|informel/i.test(situation)
+  },
   followUp: true,
   // Leads list defaults to TODAY's leads, with quick chips (today / 7 / 30 days / all)
   // to widen the window. Keeps the board focused on fresh leads.
   quickView: true,
   texts: {
+    'prio.hot': { fr: '🔥 Leads chauds, à appeler en premier', en: '🔥 Hot leads, call first', ar: '🔥 عملاء مهمين، اتصل بهم أولا' },
+    'prio.check': { fr: '⚠️ Moins qualifiés, à vérifier avec le commercial', en: '⚠️ Less qualified, to check', ar: '⚠️ أقل تأهيلا، للتحقق' },
     'col.note': { fr: 'Formulaire', en: 'Form', ar: 'الاستمارة' },
     'col.suivi': { fr: 'Note', en: 'Note', ar: 'ملاحظة' },
     'lead.notes': { fr: 'Réponses du formulaire', en: 'Form answers', ar: 'أجوبة الاستمارة' },
