@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CLIENT, ITEM, SOURCE_LABELS } from '../lib/constants'
-import { formatDateTime, formatMAD, telLink, whatsappLink } from '../lib/format'
-import { canMarkEligible, EligibleToggle, NoteEditor, StatusSelect } from './QuickEdit'
+import { CLIENT, EXTRA_FIELDS, ITEM, SOURCE_LABELS } from '../lib/constants'
+import { formatDate, formatMAD } from '../lib/format'
+import { EligibleToggle, NoteEditor, StatusSelect } from './QuickEdit'
+import LeadCard from './LeadCard'
+import { AttemptsBadge, isRelanceLead } from './CallAttempts'
 import DeleteLeadButton from './DeleteLeadButton'
 import SourceTag, { isCapiLead } from './SourceTag'
 import { t, tv } from '../lib/i18n'
@@ -10,8 +12,8 @@ import { t, tv } from '../lib/i18n'
 // Two columns for clients with a priority rule (CLIENT.priority): hot leads on the left,
 // leads to check on the right. On phones the two columns become two tabs.
 const COLUMNS = [
-  { key: 'hot', icon: '🔥', head: 'border-gold bg-gold text-on-gold', count: 'bg-white/20', edge: 'border-s-gold' },
-  { key: 'check', icon: '⚠️', head: 'border-amber-300 bg-amber-100 text-amber-950', count: 'bg-amber-200', edge: 'border-s-amber-400' },
+  { key: 'hot', icon: '🔥', head: 'border-gold bg-gold text-on-gold', count: 'bg-white/20' },
+  { key: 'check', icon: '⚠️', head: 'border-amber-300 bg-amber-100 text-amber-950', count: 'bg-amber-200' },
 ]
 
 export default function PriorityBoard({ leads }) {
@@ -41,8 +43,14 @@ export default function PriorityBoard({ leads }) {
               </div>
               <span className={`rounded-full px-3 py-1 text-[16px] font-bold tabular-nums ${c.count}`}>{groups[c.key].length}</span>
             </header>
-            <div className="grid grid-cols-1 gap-2 lg:mt-2">
-              {groups[c.key].map((l) => <BoardCard key={l.id} lead={l} edge={c.edge} hot={c.key === 'hot'} />)}
+            {/* Desktop: the same cells as the list, wrapped on three lines to fit half the screen */}
+            <div className="card mt-2 hidden divide-y divide-line text-[13px] lg:block">
+              {groups[c.key].map((l) => <BoardRow key={l.id} lead={l} />)}
+              {groups[c.key].length === 0 && <p className="px-3 py-8 text-center text-muted">{t('prio.empty')}</p>}
+            </div>
+            {/* Phones: the same cards as before */}
+            <div className="grid grid-cols-1 gap-2.5 lg:hidden">
+              {groups[c.key].map((l) => <LeadCard key={l.id} lead={l} />)}
               {groups[c.key].length === 0 && <p className="px-3 py-8 text-center text-[13px] text-muted">{t('prio.empty')}</p>}
             </div>
           </section>
@@ -52,70 +60,42 @@ export default function PriorityBoard({ leads }) {
   )
 }
 
-// Why a lead is in the "to check" column.
-function reason(lead) {
-  const form = lead.notes || ''
-  if (form.startsWith('⏸')) {
-    const step = form.match(/étape (\d+\/\d+)/)
-    return t('prio.why.incomplete') + (step ? ` (${step[1]})` : '')
-  }
-  if (/essai d'abord/i.test(form)) return t('prio.why.testride')
-  if (!lead.paiement) return t('prio.why.nopayment')
-  if (/cr[ée]dit/i.test(lead.paiement)) return lead.situation_pro ? tv(lead.situation_pro) : t('prio.why.nosituation')
-  return t('prio.why.other')
-}
-
-function Chip({ children, className = 'bg-sand text-ink' }) {
-  return <span className={`rounded-full px-2.5 py-0.5 text-[12px] font-medium ${className}`}>{children}</span>
-}
-
-function BoardCard({ lead, edge, hot }) {
-  const form = lead.notes || ''
-  const permis = form.match(/Permis: ([^\n·]+)/)?.[1].trim()
-  const when = form.match(/📅 ([^\n·]+)/)?.[1].trim()
-  const fixed = form.match(/Numéro corrigé: ([^\n]+)/)?.[1].trim()
-  const phone = fixed || lead.telephone
-  // Free text (leads added by hand) is shown as written; website answers become chips.
-  const freeText = form && !/^[⏸⚠🔥🪪📅💳]/u.test(form) ? form : ''
-
+function BoardRow({ lead: l }) {
   return (
-    <article className={`card border-s-4 p-3 ${edge}`}>
-      <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
-        <div className="min-w-[9.5rem] flex-1">
-          <Link to={`/leads/${lead.id}`} className="block truncate text-[15px] font-semibold text-ink hover:text-gold-ink">{lead.nom}</Link>
-          <p className="truncate text-[13px] text-muted">
-            <span className="tabular-nums text-ink">{phone}</span>{lead.ville ? ` · ${lead.ville}` : ''}
-          </p>
-          {isCapiLead(lead) && <div className="mt-1"><SourceTag lead={lead} /></div>}
-        </div>
-        <div className="flex shrink-0 gap-1.5">
-          <a href={telLink(phone)} className="btn-gold h-8 px-3 text-[13px]">{t('prio.call')}</a>
-          <a href={whatsappLink({ ...lead, telephone: phone })} target="_blank" rel="noreferrer"
-            className="btn h-8 bg-green-600 px-3 text-[13px] text-white hover:bg-green-700">WhatsApp</a>
-        </div>
+    <div className="grid grid-cols-3 items-start gap-y-1 py-1 transition-colors hover:bg-sand/30">
+      <div className="min-w-0 px-4 py-2">
+        <Link to={`/leads/${l.id}`} title={l.nom} className="block max-w-[16rem] truncate font-medium text-ink hover:text-gold-ink">
+          {l.nom}
+        </Link>
+        <p className="mt-0.5 tabular-nums text-muted">{l.telephone}{l.ville ? ` · ${l.ville}` : ''}</p>
+        {isCapiLead(l) && <div className="mt-1"><SourceTag lead={l} /></div>}
+      </div>
+      <div className="min-w-0 px-3 py-2">
+        <span className="block text-ink">{l[ITEM.key] || '—'}</span>
+        {l.montant_acompte > 0 && <p className="mt-0.5 text-[12px] text-muted">{t('deposit', { x: formatMAD(l.montant_acompte) })}</p>}
+      </div>
+      <div className="min-w-0 px-3 py-1">
+        <StatusSelect lead={l} />
+        {isRelanceLead(l) && <AttemptsBadge lead={l} className="mt-1.5 ms-1" />}
       </div>
 
-      <div className="mt-2.5 flex flex-wrap gap-1.5">
-        {!hot && <Chip className="bg-amber-100 text-amber-900">{reason(lead)}</Chip>}
-        {lead[ITEM.key] && <Chip className="bg-gold/10 text-gold-ink">{lead[ITEM.key]}</Chip>}
-        {lead.paiement && <Chip>{tv(lead.paiement)}</Chip>}
-        {hot && lead.situation_pro && <Chip>{tv(lead.situation_pro)}</Chip>}
-        {when && !/essai/i.test(when) && <Chip className={when === 'Ce mois-ci' ? 'bg-green-100 text-green-900' : 'bg-sand text-ink'}>{when}</Chip>}
-        {permis && <Chip>{t('prio.permis')} : {permis}</Chip>}
-        {lead.montant_acompte > 0 && <Chip>{t('deposit', { x: formatMAD(lead.montant_acompte) })}</Chip>}
-      </div>
-      {freeText && <p className="mt-2 line-clamp-2 whitespace-pre-line text-[13px] text-muted" title={freeText}>{freeText}</p>}
-
-      <div className="mt-2 rounded-md border border-line bg-cream/60">
-        <NoteEditor lead={lead} field={CLIENT.followUp ? 'suivi' : 'notes'} />
+      <div className="min-w-0 px-2"><NoteEditor lead={l} readOnly={CLIENT.followUp} /></div>
+      <div className="min-w-0 px-2">{CLIENT.followUp && <NoteEditor lead={l} field="suivi" />}</div>
+      <div className="min-w-0 px-4 py-1.5 text-ink">
+        {EXTRA_FIELDS.length > 0 && (
+          <>
+            {tv(l[EXTRA_FIELDS[0].key]) || <span className="text-muted">—</span>}
+            {EXTRA_FIELDS.slice(1).map((x) => l[x.key] && <p key={x.key} className="mt-0.5 text-[12px] text-muted" title={tv(x.label)}>{tv(l[x.key])}</p>)}
+          </>
+        )}
       </div>
 
-      <footer className="mt-2 flex flex-wrap items-center gap-2">
-        <div className="w-40"><StatusSelect lead={lead} /></div>
-        {CLIENT.eligibleButton && (lead.eligible === true || canMarkEligible(lead)) && <EligibleToggle lead={lead} />}
-        <span className="ms-auto text-[12px] text-muted">{formatDateTime(lead.created_at)} · {tv(SOURCE_LABELS[lead.source])}</span>
-        {CLIENT.passwordDelete && <DeleteLeadButton lead={lead} />}
-      </footer>
-    </article>
+      <div className="px-4 py-1.5 text-muted">
+        <span className="tabular-nums">{formatDate(l.created_at)}</span>
+        <p className="mt-0.5 text-[12px]">{tv(SOURCE_LABELS[l.source])}</p>
+      </div>
+      <div className="px-2 py-2 text-center">{CLIENT.eligibleButton && <EligibleToggle lead={l} />}</div>
+      <div className="px-3 py-1 text-end">{CLIENT.passwordDelete && <DeleteLeadButton lead={l} />}</div>
+    </div>
   )
 }
