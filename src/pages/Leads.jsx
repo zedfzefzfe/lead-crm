@@ -5,6 +5,7 @@ import { CLIENT, EXTRA_FIELDS, ITEM, STATUTS, SOURCES, SOURCE_LABELS } from '../
 import { formatDate, formatMAD, toISODate } from '../lib/format'
 import { EligibleToggle, NoteEditor, RelanceInput, StatusSelect } from '../components/QuickEdit'
 import LeadCard from '../components/LeadCard'
+import PriorityBoard from '../components/PriorityBoard'
 import DeleteLeadButton from '../components/DeleteLeadButton'
 import ContactPref from '../components/ContactPref'
 import SourceTag, { isCapiLead } from '../components/SourceTag'
@@ -138,13 +139,16 @@ export default function Leads() {
         </div>
       )}
 
+      {/* Clients with a priority rule: two columns instead of the list */}
+      {CLIENT.priority && filtered.length > 0 && <PriorityBoard leads={filtered} />}
+
       {/* Mobile: cards */}
-      <div className="mt-4 grid gap-2.5 md:hidden">
+      <div className={`mt-4 grid gap-2.5 md:hidden ${CLIENT.priority ? 'hidden' : ''}`}>
         {filtered.map((l) => <LeadCard key={l.id} lead={l} />)}
       </div>
 
       {/* Desktop: table */}
-      {filtered.length > 0 && (
+      {!CLIENT.priority && filtered.length > 0 && (
         <div className="card mt-4 hidden overflow-x-auto md:block">
           <table className="w-full text-[13px]">
             <thead className="border-b border-line bg-sand/50 text-[12px] text-muted [&_th]:text-start">

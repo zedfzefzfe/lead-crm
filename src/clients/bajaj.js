@@ -66,11 +66,36 @@ export default {
   // read-only form signature ("Formulaire" = the notes column, written by the website
   // test-ride form). The form answers can no longer be edited/erased by mistake in the
   // list (supabase/migrations/20261211_bajaj_suivi.sql).
+  // Leads list is split in two so the team calls the hot leads first. Same rule as the
+  // Meta pixel on the website (test-ride form): finished form, not "essai d'abord",
+  // cash, or credit with a status that can be financed.
+  priority: (lead) => {
+    const form = lead.notes || ''
+    if (form.startsWith('⏸') || form.startsWith('⚠') || /essai d'abord/i.test(form)) return false
+    if (/comptant/i.test(lead.paiement || '')) return true
+    const situation = lead.situation_pro || ''
+    if (!situation || situation === 'Autre') return false
+    return !/militaire|informel/i.test(situation)
+  },
   followUp: true,
   // Leads list defaults to TODAY's leads, with quick chips (today / 7 / 30 days / all)
   // to widen the window. Keeps the board focused on fresh leads.
   quickView: true,
   texts: {
+    'prio.hot': { fr: 'Leads chauds', en: 'Hot leads', ar: 'عملاء مهمين' },
+    'prio.hot.short': { fr: 'Chauds', en: 'Hot', ar: 'مهمين' },
+    'prio.hot.hint': { fr: 'À appeler en premier', en: 'Call first', ar: 'اتصل بهم أولا' },
+    'prio.check': { fr: 'À vérifier avec le commercial', en: 'To check', ar: 'للتحقق' },
+    'prio.check.short': { fr: 'À vérifier', en: 'To check', ar: 'للتحقق' },
+    'prio.check.hint': { fr: 'Moins qualifiés, à appeler ensuite', en: 'Less qualified, call next', ar: 'أقل تأهيلا، اتصل بهم بعد ذلك' },
+    'prio.empty': { fr: 'Aucun lead ici.', en: 'No leads here.', ar: 'لا يوجد عملاء هنا.' },
+    'prio.call': { fr: 'Appeler', en: 'Call', ar: 'اتصال' },
+    'prio.permis': { fr: 'Permis', en: 'Licence', ar: 'رخصة السياقة' },
+    'prio.why.incomplete': { fr: 'Formulaire incomplet', en: 'Incomplete form', ar: 'استمارة غير مكتملة' },
+    'prio.why.testride': { fr: 'Veut un essai d’abord', en: 'Wants a test ride first', ar: 'يريد تجربة أولا' },
+    'prio.why.nopayment': { fr: 'Paiement non renseigné', en: 'No payment answer', ar: 'طريقة الأداء غير محددة' },
+    'prio.why.nosituation': { fr: 'Situation non renseignée', en: 'No job status', ar: 'الوضعية غير محددة' },
+    'prio.why.other': { fr: 'Éligibilité à vérifier', en: 'Eligibility to check', ar: 'الأهلية للتحقق' },
     'col.note': { fr: 'Formulaire', en: 'Form', ar: 'الاستمارة' },
     'col.suivi': { fr: 'Note', en: 'Note', ar: 'ملاحظة' },
     'lead.notes': { fr: 'Réponses du formulaire', en: 'Form answers', ar: 'أجوبة الاستمارة' },
