@@ -29,9 +29,9 @@ export default function Leads() {
 
   const items = useMemo(() => [...new Set(leads.map((l) => l[ITEM.key]).filter(Boolean))].sort(), [leads])
 
-  // Bajaj quick view: default to TODAY's leads; chips widen to 7 / 30 days / all.
+  // Bajaj quick view: all leads by default; chips narrow to today / 7 / 30 days.
   // An explicit date filter (du/au) takes over the window.
-  const view = params.get('vue') || 'today'
+  const view = params.get('vue') || 'all'
   const customDates = Boolean(f.du || f.au)
   const rangeFloor = useMemo(() => {
     if (!CLIENT.quickView || customDates || view === 'all') return null
@@ -87,7 +87,7 @@ export default function Leads() {
         </div>
       )}
 
-      {/* Bajaj quick view: today by default; chips widen the window */}
+      {/* Bajaj quick view: all by default; chips narrow the window */}
       {CLIENT.quickView && (
         <div className="mb-3 flex flex-wrap items-center gap-2 text-[13px]">
           <span className="text-muted">{t('view.label')}</span>
@@ -95,7 +95,7 @@ export default function Leads() {
             <button
               key={v}
               type="button"
-              onClick={() => setFilter('vue', v === 'today' ? '' : v)}
+              onClick={() => setFilter('vue', v === 'all' ? '' : v)}
               className={`rounded-full border px-3 py-1 font-medium ${view === v && !customDates ? 'border-gold/50 bg-gold/10 text-ink' : 'border-line bg-white text-muted hover:text-ink'}`}
             >
               {t(k)}
