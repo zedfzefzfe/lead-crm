@@ -1,4 +1,4 @@
-import { NavLink, useLocation } from 'react-router-dom'
+import { NavLink } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useLeads } from '../lib/leads'
 import { CLIENT } from '../lib/constants'
@@ -35,7 +35,6 @@ function Icon({ d, className = 'h-[18px] w-[18px]' }) {
 }
 
 export default function Layout({ user, children }) {
-  const { pathname } = useLocation()
   const { toasts, isAdmin } = useLeads()
   const base = NAV.filter(
     (n) => (!n.eligibleOnly || CLIENT.eligibleButton) && (!n.adsOnly || CLIENT.adsPage) && (!n.interestedOnly || CLIENT.interestedPage) && (!n.waOnly || CLIENT.waRelance),
@@ -93,7 +92,7 @@ export default function Layout({ user, children }) {
       </header>
 
       <main className="min-w-0 flex-1 px-4 pb-28 pt-5 md:ms-60 md:px-8 md:py-8">
-        <div className={`mx-auto ${CLIENT.priority && pathname === '/leads' ? 'max-w-[1600px]' : 'max-w-[1180px]'}`}>{children}</div>
+        <div className="mx-auto max-w-[1180px]">{children}</div>
       </main>
 
       {/* Mobile bottom nav */}
