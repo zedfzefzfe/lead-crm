@@ -11,6 +11,8 @@ import { t } from '../lib/i18n'
 const NAV = [
   { to: '/', label: 'nav.dashboard', short: 'nav.dashboard.short', icon: 'M4 5h6v6H4zM14 5h6v4h-6zM14 13h6v6h-6zM4 15h6v4H4z' },
   { to: '/leads', label: 'nav.leads', short: 'nav.leads', icon: 'M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6M22 19v-1a4 4 0 0 0-3-3.9M16 4.1a3 3 0 0 1 0 5.8' },
+  // Clients with CLIENT.qualified (Bajaj): the same list, only the leads whose answers qualify.
+  { to: '/leads-qualifies', label: 'nav.qualified', short: 'nav.qualified.short', icon: 'm12 3.5 2.6 5.3 5.9.9-4.2 4.1 1 5.8-5.3-2.8-5.3 2.8 1-5.8L3.5 9.7l5.9-.9Z', qualifiedOnly: true },
   { to: '/relances', label: 'nav.relances', short: 'nav.relances.short', icon: 'M12 8v4l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0' },
   // Clients with CLIENT.interestedPage (Crea'rt): leads with the "interested" status.
   { to: '/interesses', label: 'nav.interested', short: 'nav.interested.short', icon: 'M12 20.5s-7.5-4.6-7.5-10.1A4.4 4.4 0 0 1 12 7.6a4.4 4.4 0 0 1 7.5 2.8c0 5.5-7.5 10.1-7.5 10.1Z', interestedOnly: true },
@@ -37,7 +39,7 @@ function Icon({ d, className = 'h-[18px] w-[18px]' }) {
 export default function Layout({ user, children }) {
   const { toasts, isAdmin } = useLeads()
   const base = NAV.filter(
-    (n) => (!n.eligibleOnly || CLIENT.eligibleButton) && (!n.adsOnly || CLIENT.adsPage) && (!n.interestedOnly || CLIENT.interestedPage) && (!n.waOnly || CLIENT.waRelance),
+    (n) => (!n.eligibleOnly || CLIENT.eligibleButton) && (!n.adsOnly || CLIENT.adsPage) && (!n.interestedOnly || CLIENT.interestedPage) && (!n.waOnly || CLIENT.waRelance) && (!n.qualifiedOnly || CLIENT.qualified),
   )
   const nav = isAdmin ? [...base, ADMIN_NAV] : base
   const relanceCount = useRelances().length

@@ -1,4 +1,10 @@
 // Bajaj Maroc — motorcycle test-ride requests from bajajmaroc.com.
+
+// Job situations accepted for the 0 % credit (same rule as the website form and its Meta pixel).
+const CREDIT_OK = ['Salarié CDI (plus d’1 an)', 'Auto-entrepreneur', 'Chef d’entreprise / Société', 'Auto-école', 'Retraité']
+// Written by the form or the WhatsApp agent: unfinished, no licence, or only wants a test ride.
+const NOT_READY = /⏸|⚠️ À vérifier avec le lead|⚠️ Non éligible|Permis: Non|essai d.abord/i
+
 export default {
   brand: {
     name: 'Bajaj Maroc',
@@ -58,6 +64,12 @@ export default {
   showContactPref: false,
   quickRelance: false, // the list shows Paiement instead (date stays on the lead page)
   eligibleButton: true, // "Marquer éligible" toggle in the leads list (credit/cash qualified)
+  // "Leads qualifiés" page: fills itself from the answers (cash, or credit with an accepted
+  // situation), before any call. Not the same as "Éligibles", which the team marks by hand for Meta.
+  qualified: (l) =>
+    l.eligible === true ||
+    (!NOT_READY.test(l.notes || '') &&
+      (l.paiement === 'Au comptant' || (l.paiement === 'Crédit à 0 %' && CREDIT_OK.includes(l.situation_pro)))),
   adsPage: true, // "Publicités" page: lead quality per ad (needs utm_* columns)
   // The button only shows once the client was reached on the phone (an eligible lead keeps its badge whatever the status).
   eligibleStatuses: ['Contacté', 'Intéressé', 'Essai programmé', 'Vendu'],

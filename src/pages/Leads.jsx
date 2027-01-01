@@ -14,8 +14,10 @@ import { t, tv } from '../lib/i18n'
 
 const FILTERS = ['q', 'statut', 'atelier', 'source', 'du', 'au']
 
-export default function Leads() {
-  const { leads, loading, error, showAll, setShowAll, hiddenCount } = useLeads()
+// only: keeps the leads that pass this test, and adds a count per status (Bajaj "Leads qualifiés").
+export default function Leads({ only }) {
+  const { leads: all, loading, error, showAll, setShowAll, hiddenCount } = useLeads()
+  const leads = useMemo(() => (only ? all.filter(only) : all), [all, only])
   // Filters live in the URL so they survive a refresh and can be shared.
   const [params, setParams] = useSearchParams()
   const f = Object.fromEntries(FILTERS.map((k) => [k, params.get(k) || '']))
@@ -68,7 +70,7 @@ export default function Leads() {
 
   return (
     <div>
-      <PageHeader title={t('nav.leads')} subtitle={hasFilters ? t('leads.countOf', { x: filtered.length, y: scoped.length }) : t('leads.count', { x: scoped.length })}>
+      <PageHeader title={t(only ? 'nav.qualified' : 'nav.leads')} subtitle={hasFilters ? t('leads.countOf', { x: filtered.length, y: scoped.length }) : t('leads.count', { x: scoped.length })}>
         <Link to="/ajouter" className="btn-gold hidden md:inline-flex">
           <span className="text-[16px] leading-none">+</span> {t('nav.add')}
         </Link>
@@ -103,6 +105,8 @@ export default function Leads() {
           {hiddenOlder > 0 && <span className="text-muted">· {t('view.hidden', { x: hiddenOlder })}</span>}
         </div>
       )}
+
+      {only && <StatusCounts leads={scoped} value={f.statut} onChange={(v) => setFilter('statut', v)} />}
 
       {/* Filters */}
       <div className="grid grid-cols-3 items-center gap-2 md:flex md:flex-wrap">
@@ -203,6 +207,30 @@ export default function Leads() {
           </table>
         </div>
       )}
+    </div>
+  )
+}
+
+// Where these leads stand now: one chip per status, a click filters the list.
+function StatusCounts({ leads, value, onChange }) {
+  const count = (s) => leads.filter((l) => l.statut === s).length
+  const sold = leads.filter((l) => CLIENT.won.includes(l.statut)).length
+  return (
+    <div className="mb-3 flex flex-wrap items-center gap-2 text-[13px]">
+      {STATUTS.map((s) => (
+        <button
+          key={s}
+          type="button"
+          aria-pressed={value === s}
+          onClick={() => onChange(value === s ? '' : s)}
+          className={`flex items-center gap-1.5 rounded-md border px-3 py-1.5 ${value === s ? 'border-gold/50 bg-gold/10 text-ink' : 'border-line bg-white text-muted hover:text-ink'}`}
+        >
+          <span className={`h-2 w-2 rounded-full ${CLIENT.statutStyles[s]}`} />
+          {tv(s)}
+          <strong className="font-semibold tabular-nums text-ink">{count(s)}</strong>
+        </button>
+      ))}
+      {leads.length > 0 && <span className="text-muted">{t('qualified.sold', { x: sold, y: leads.length })}</span>}
     </div>
   )
 }
