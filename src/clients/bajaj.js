@@ -2,8 +2,9 @@
 
 // Job situations accepted for the 0 % credit (same rule as the website form and its Meta pixel).
 const CREDIT_OK = ['Salarié CDI (plus d’1 an)', 'Auto-entrepreneur', 'Chef d’entreprise / Société', 'Auto-école', 'Retraité']
-// Written by the form or the WhatsApp agent: unfinished, no licence, or only wants a test ride.
-const NOT_READY = /⏸|⚠️ À vérifier avec le lead|⚠️ Non éligible|Permis: Non|essai d.abord/i
+// Written by the form or the WhatsApp agent: unfinished, no licence, or buying later.
+// "Essai d'abord" is fine: the website counts these people as a Meta Lead too.
+const NOT_READY = /⏸|⚠️ Non éligible|Permis: Non|📅 plus tard/i
 
 export default {
   brand: {
