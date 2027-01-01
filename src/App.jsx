@@ -44,6 +44,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Dashboard />} />
           <Route path="/leads" element={<Leads />} />
+          {CLIENT.qualified && <Route path="/leads-qualifies" element={<Leads only={CLIENT.qualified} />} />}
           <Route path="/leads/:id" element={<LeadDetail />} />
           <Route path="/relances" element={<Relances />} />
           {CLIENT.interestedPage && <Route path="/interesses" element={<Interesses />} />}
